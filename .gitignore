@@ -1,0 +1,11 @@
+# Dependencies
+**/node_modules/
+
+# Build and test output
+client/dist/
+coverage/
+
+# Local environment files; keep example templates versioned
+.env
+.env.*
+!.env.example
