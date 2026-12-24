@@ -1,7 +1,11 @@
 import axios from 'axios';
 
+// Unset in dev -> relative '/api' via the Vite proxy; production same-origin
+// builds also leave this unset. Set VITE_API_URL only for a split deployment.
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE,
   withCredentials: true,
   headers: { 'Content-Type': 'application/json' },
 });
@@ -18,7 +22,7 @@ export async function ensureCsrfToken() {
   if (existing) return existing;
   if (!csrfPromise) {
     csrfPromise = axios
-      .get('/api/auth/csrf-token', { withCredentials: true })
+      .get(`${API_BASE}/auth/csrf-token`, { withCredentials: true })
       .then((res) => res.data?.data?.csrfToken || getCookie('pb_csrf'))
       .finally(() => {
         csrfPromise = null;

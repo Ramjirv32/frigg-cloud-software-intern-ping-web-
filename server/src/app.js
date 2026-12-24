@@ -6,6 +6,7 @@ const cookieParser = require('cookie-parser');
 
 const env = require('./config/env');
 const { csrfProtection } = require('./middleware/csrf');
+const { apiLimiter } = require('./middleware/rateLimiter');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 const healthRoutes = require('./routes/healthRoutes');
 const authRoutes = require('./routes/authRoutes');
@@ -26,6 +27,7 @@ app.use(express.json({ limit: '256kb' }));
 app.use(cookieParser());
 
 app.use('/api/health', healthRoutes);
+app.use('/api', apiLimiter);
 app.use('/api', csrfProtection);
 app.use('/api/auth', authRoutes);
 
