@@ -21,6 +21,14 @@ function errorHandler(err, req, res, _next) {
     statusCode = 400;
     code = 'INVALID_ID';
     message = 'Invalid resource identifier';
+  } else if (err.name === 'ValidationError') {
+    statusCode = 400;
+    code = 'VALIDATION_ERROR';
+    message = 'Invalid request data';
+    details = Object.values(err.errors || {}).map((e) => ({
+      path: e.path,
+      message: e.message,
+    }));
   } else if (err.code === 11000) {
     statusCode = 409;
     code = 'DUPLICATE_KEY';
