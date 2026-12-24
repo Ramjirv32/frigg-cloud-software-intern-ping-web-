@@ -10,6 +10,7 @@ const { apiLimiter } = require('./middleware/rateLimiter');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 const healthRoutes = require('./routes/healthRoutes');
 const authRoutes = require('./routes/authRoutes');
+const monitorRoutes = require('./routes/monitorRoutes');
 
 const app = express();
 
@@ -30,6 +31,7 @@ app.use('/api/health', healthRoutes);
 app.use('/api', apiLimiter);
 app.use('/api', csrfProtection);
 app.use('/api/auth', authRoutes);
+app.use('/api/monitors', monitorRoutes);
 
 if (env.isProd) {
   const clientDist = path.resolve(__dirname, '../../client/dist');
