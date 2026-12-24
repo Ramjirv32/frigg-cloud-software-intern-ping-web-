@@ -1,0 +1,44 @@
+const path = require('path');
+const express = require('express');
+const helmet = require('helmet');
+const cors = require('cors');
+const cookieParser = require('cookie-parser');
+
+const env = require('./config/env');
+const { csrfProtection } = require('./middleware/csrf');
+const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
+const healthRoutes = require('./routes/healthRoutes');
+const authRoutes = require('./routes/authRoutes');
+
+const app = express();
+
+app.set('trust proxy', 1);
+app.use(helmet());
+app.use(
+  cors({
+    origin: env.clientUrl,
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'X-CSRF-Token'],
+  })
+);
+app.use(express.json({ limit: '256kb' }));
+app.use(cookieParser());
+
+app.use('/api/health', healthRoutes);
+app.use('/api', csrfProtection);
+app.use('/api/auth', authRoutes);
+
+if (env.isProd) {
+  const clientDist = path.resolve(__dirname, '../../client/dist');
+  app.use(express.static(clientDist));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api')) return next();
+    return res.sendFile(path.join(clientDist, 'index.html'));
+  });
+}
+
+app.use(notFoundHandler);
+app.use(errorHandler);
+
+module.exports = app;
